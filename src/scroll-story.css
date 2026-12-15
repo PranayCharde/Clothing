@@ -56,6 +56,35 @@
 .lookbook-card img { transform:translateZ(12px); }
 .craft-step { transform-style:preserve-3d; transition:transform .4s, border-color .4s; }
 .craft-step:hover { transform:translateY(-5px) rotateX(2deg) translateZ(8px); border-color:rgba(215,190,142,.52); }
+
+/* Tactile depth across the editorial storefront, with flat content kept legible. */
+.moods-grid,.silk-arc,.look-carousel,.bridal-arc,.rail-stage,.muse-stage { perspective:1400px; }
+.gopuram-card { --pointer-x:0deg; --pointer-y:0deg; transform-style:preserve-3d; transition:transform .45s cubic-bezier(.2,.65,.3,1); }
+.gopuram-card:hover { transform:translateY(-8px) rotateX(var(--pointer-y)) rotateY(var(--pointer-x)) translateZ(10px); }
+.gopuram-frame { transform:translateZ(12px); transition:box-shadow .4s,filter .4s; }
+.gopuram-card:hover .gopuram-frame { box-shadow:0 24px 48px rgba(110,20,35,.18),0 0 0 1px rgba(197,155,78,.55); filter:saturate(1.08); }
+.silk-card { --pointer-x:0deg; --pointer-y:0deg; transform-style:preserve-3d; transition:transform .35s cubic-bezier(.2,.65,.3,1),box-shadow .35s; will-change:transform; }
+.silk-card:hover { transform:perspective(1000px) translateY(-9px) rotateX(var(--pointer-y)) rotateY(var(--pointer-x)) translateZ(16px) rotate(var(--rot)); box-shadow:0 32px 58px rgba(28,15,14,.28); }
+.silk-card img { transform:translateZ(18px); }
+.silk-bg-title { transform:translateZ(8px); }
+.look-model { transform-style:preserve-3d; }
+.look-model img { transform:translateZ(8px); }
+.rail-hanger { transform-style:preserve-3d; transition:filter .35s; }
+.rail-hanger:hover,.rail-hanger:focus-within { filter:drop-shadow(0 18px 18px rgba(39,24,17,.18)); }
+.hanger-drape img { transform:translateZ(8px); transition:transform .4s cubic-bezier(.2,.65,.3,1),filter .4s; }
+.rail-hanger:hover .hanger-drape img,.rail-hanger:focus-within .hanger-drape img { transform:translateZ(24px) scale(1.035); filter:saturate(1.08); }
+.muse-center-frame { transform:rotateY(-3deg) translateZ(18px); transform-style:preserve-3d; box-shadow:0 30px 75px rgba(37,22,18,.18); }
+.muse-col { transform:translateZ(-14px); }
+.bridal-arch-card { transform-style:preserve-3d; backface-visibility:hidden; }
+.bridal-arch-card img { transform:translateZ(10px); }
+.showroom-hero-copy { text-shadow:0 12px 44px rgba(0,0,0,.18); }
+@media (hover:none) {
+  .gopuram-card:hover,.silk-card:hover { transform:none; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .gopuram-card,.silk-card,.rail-hanger,.hanger-drape img,.muse-center-frame { transition:none; transform:none; }
+  .muse-col img { animation:none; }
+}
 @media(max-width:900px) {
   .atelier-scroll { min-height:205svh; }
   .atelier-sticky { padding:86px 6% 28px; gap:28px; }

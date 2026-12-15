@@ -5,6 +5,19 @@ import { money } from '../services/features.js';
 
 const img = (id, w = 800) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=85`;
 
+const trackDepth = event => {
+  if (event.pointerType !== 'mouse') return;
+  const bounds = event.currentTarget.getBoundingClientRect();
+  const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+  const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+  event.currentTarget.style.setProperty('--pointer-x', `${x * 7}deg`);
+  event.currentTarget.style.setProperty('--pointer-y', `${y * -7}deg`);
+};
+const resetDepth = event => {
+  event.currentTarget.style.setProperty('--pointer-x', '0deg');
+  event.currentTarget.style.setProperty('--pointer-y', '0deg');
+};
+
 const SIX_MOODS = [
   { label: 'WEDDING EDIT', cat: 'Sarees', image: 'photo-1610030469983-98e550d6193c' },
   { label: 'KANCHIPURAM SILKS', cat: 'Sarees', image: 'photo-1617627143750-d86bc21e42bb' },
@@ -78,6 +91,8 @@ export function SixMoods({ onSelectMood }) {
             key={m.label}
             type="button"
             className="gopuram-card"
+            onPointerMove={trackDepth}
+            onPointerLeave={resetDepth}
             onClick={() => onSelectMood(m.cat)}
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -206,10 +221,10 @@ export function PickASilk({ catalog, wish, onAdd, onWish }) {
             <motion.div
               key={card.id}
               className="silk-card"
+              onPointerMove={trackDepth}
+              onPointerLeave={resetDepth}
               style={{ background: card.bg, '--rot': `${card.rot}deg`, '--ty': `${card.y}px` }}
-              whileHover={{ y: -14, rotate: 0, scale: 1.04, zIndex: 5 }}
               whileTap={{ scale: 0.97 }}
-              transition={{ type: 'spring', stiffness: 260, damping: 20 }}
             >
               <div className="silk-bg-title">{card.title}</div>
               <button type="button" className={`silk-wish ${wished ? 'wished' : ''}`} aria-label="Wishlist" onClick={() => onWish(prod)}>
@@ -311,6 +326,7 @@ export function TheHeritageRail({ catalog, onOpen, onAdd }) {
               key={p.id}
               className={`rail-hanger ${activeItem?.id === p.id ? 'focused' : ''}`}
               onMouseEnter={() => setHovered(p)}
+              onFocus={() => setHovered(p)}
               whileHover={{ y: -12, scale: 1.07 }}
               transition={{ type: 'spring', stiffness: 280, damping: 22 }}
             >
