@@ -58,7 +58,7 @@
 }
 .pill-nav {
   width: min(1240px, 100%);
-  background: rgba(42, 24, 21, 0.78);
+  background: rgba(42, 24, 21, 0.48);
   backdrop-filter: blur(16px);
   border: 1px solid rgba(215, 190, 142, 0.28);
   border-radius: 999px;
@@ -137,7 +137,7 @@
   flex: 1;
   padding: 32px 7% 48px;
   display: grid;
-  grid-template-columns: minmax(0, 720px);
+  grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.9fr);
   align-content: center;
   align-items: center;
 }
@@ -160,6 +160,12 @@
   color: #fff;
   letter-spacing: -0.025em;
 }
+.showroom-hero-copy { max-width: 720px; }
+.hero-silk-wrap { position: relative; z-index: 2; min-width: 0; }
+.hero-silk-3d { position: relative; width: 100%; height: min(62vh, 590px); min-height: 340px; filter: drop-shadow(0 28px 40px rgba(20, 5, 10, .3)); }
+.hero-silk-3d canvas { display: block; touch-action: pan-y; }
+.hero-silk-caption { position: absolute; bottom: 9%; left: 50%; transform: translateX(-50%); color: rgba(255,238,200,.86); font-size: 9px; letter-spacing: .2em; white-space: nowrap; pointer-events: none; }
+.hero-silk-loading { width: 100%; height: min(62vh,590px); min-height: 340px; }
 .showroom-hero-copy p { font-size: 15px; line-height: 1.7; color: rgba(255, 248, 238, 0.86); max-width: 500px; margin-bottom: 26px; }
 .showroom-ctas { display: flex; flex-wrap: wrap; gap: 14px; }
 .btn-white-pill {
@@ -337,13 +343,17 @@
 
 @media (max-width: 1024px) {
   .pill-links { display: none; }
-  .showroom-hero-body { grid-template-columns: minmax(0, 720px); }
+  .showroom-hero-body { grid-template-columns: minmax(0, 1fr) minmax(240px, .85fr); padding-left: 5%; padding-right: 5%; gap: 14px; }
   .moods-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .try-look-grid { grid-template-columns: 1fr; }
   .silk-arc { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .silk-card { transform: none; height: 320px; }
 }
 @media (max-width: 640px) {
+  .showroom-hero { height: auto; min-height: 100svh; }
+  .showroom-hero-body { grid-template-columns: 1fr; padding: 28px 6% 24px; }
+  .hero-silk-3d,.hero-silk-loading { height: 34svh; min-height: 210px; }
+  .hero-silk-wrap { margin-top: -14px; }
   .moods-head, .pick-head { flex-direction: column; align-items: flex-start; }
   .moods-sub { text-align: left; }
   .moods-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

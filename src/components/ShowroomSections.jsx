@@ -1,22 +1,25 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Heart, Plus, ShoppingBag } from 'lucide-react';
 import { money } from '../services/features.js';
 
 const img = (id, w = 800) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=85`;
 
-const trackDepth = event => {
-  if (event.pointerType !== 'mouse') return;
-  const bounds = event.currentTarget.getBoundingClientRect();
-  const x = (event.clientX - bounds.left) / bounds.width - 0.5;
-  const y = (event.clientY - bounds.top) / bounds.height - 0.5;
-  event.currentTarget.style.setProperty('--pointer-x', `${x * 7}deg`);
-  event.currentTarget.style.setProperty('--pointer-y', `${y * -7}deg`);
-};
-const resetDepth = event => {
-  event.currentTarget.style.setProperty('--pointer-x', '0deg');
-  event.currentTarget.style.setProperty('--pointer-y', '0deg');
-};
+function usePointerTilt() {
+  const reducedMotion = useReducedMotion();
+  const pointerX = useMotionValue(0);
+  const pointerY = useMotionValue(0);
+  const rotateY = useSpring(pointerX, { stiffness: 180, damping: 24, mass: 0.45 });
+  const rotateX = useSpring(pointerY, { stiffness: 180, damping: 24, mass: 0.45 });
+  const onPointerMove = event => {
+    if (reducedMotion || event.pointerType !== 'mouse') return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    pointerX.set(((event.clientX - bounds.left) / bounds.width - 0.5) * 12);
+    pointerY.set(((event.clientY - bounds.top) / bounds.height - 0.5) * -12);
+  };
+  const onPointerLeave = () => { pointerX.set(0); pointerY.set(0); };
+  return { onPointerMove, onPointerLeave, reducedMotion, style: { rotateX, rotateY, transformPerspective: 950, transformStyle: 'preserve-3d' } };
+}
 
 const SIX_MOODS = [
   { label: 'WEDDING EDIT', cat: 'Sarees', image: 'photo-1610030469983-98e550d6193c' },
@@ -86,29 +89,19 @@ export function SixMoods({ onSelectMood }) {
         <p className="moods-sub">Woven by hand, worn for a lifetime. Six saree &amp; jewellery stories, from quiet mornings to festive evenings.</p>
       </div>
       <div className="moods-grid">
-        {SIX_MOODS.map((m, i) => (
-          <motion.button
-            key={m.label}
-            type="button"
-            className="gopuram-card"
-            onPointerMove={trackDepth}
-            onPointerLeave={resetDepth}
-            onClick={() => onSelectMood(m.cat)}
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.5, delay: i * 0.06 }}
-          >
-            <div className="gopuram-finial" aria-hidden="true">✦</div>
-            <div className="gopuram-frame">
-              <img loading="lazy" src={img(m.image, 600)} alt={m.label} />
-            </div>
-            <span>{m.label}</span>
-          </motion.button>
-        ))}
+        {SIX_MOODS.map((m, i) => <ArchiveCard key={m.label} mood={m} index={i} onSelectMood={onSelectMood} />)}
       </div>
     </section>
   );
+}
+
+function ArchiveCard({ mood, index, onSelectMood }) {
+  const tilt = usePointerTilt();
+  return <motion.button type="button" className="gopuram-card" {...tilt} onClick={() => onSelectMood(mood.cat)} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} whileHover={tilt.reducedMotion ? undefined : { y: -8, z: 10 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.5, delay: index * 0.06 }}>
+    <div className="gopuram-finial" aria-hidden="true">✦</div>
+    <div className="gopuram-frame"><img loading="lazy" src={img(mood.image, 600)} alt={mood.label} /></div>
+    <span>{mood.label}</span>
+  </motion.button>;
 }
 
 export function TryTheLook({ catalog, wish, onAdd, onWish, notify }) {
@@ -214,35 +207,20 @@ export function PickASilk({ catalog, wish, onAdd, onWish }) {
         <p>Tilt a card, poke the silk. Hit <b>+</b> to drop a piece into your bag.</p>
       </div>
       <div className="silk-arc">
-        {SILK_CARDS.map(card => {
-          const prod = resolveProduct(card);
-          const wished = wish.includes(prod.id);
-          return (
-            <motion.div
-              key={card.id}
-              className="silk-card"
-              onPointerMove={trackDepth}
-              onPointerLeave={resetDepth}
-              style={{ background: card.bg, '--rot': `${card.rot}deg`, '--ty': `${card.y}px` }}
-              whileTap={{ scale: 0.97 }}
-            >
-              <div className="silk-bg-title">{card.title}</div>
-              <button type="button" className={`silk-wish ${wished ? 'wished' : ''}`} aria-label="Wishlist" onClick={() => onWish(prod)}>
-                <Heart size={15} fill={wished ? 'currentColor' : 'none'} />
-              </button>
-              <img loading="lazy" src={img(card.image, 600)} alt={card.title} />
-              <div className="silk-card-foot">
-                <span>{money(card.price)}</span>
-                <button type="button" className="silk-plus" aria-label={`Add ${card.title}`} onClick={() => onAdd(prod)}>
-                  <Plus size={16} />
-                </button>
-              </div>
-            </motion.div>
-          );
-        })}
+        {SILK_CARDS.map(card => <SilkCard key={card.id} card={card} product={resolveProduct(card)} wished={wish.includes(resolveProduct(card).id)} onAdd={onAdd} onWish={onWish} />)}
       </div>
     </section>
   );
+}
+
+function SilkCard({ card, product, wished, onAdd, onWish }) {
+  const tilt = usePointerTilt();
+  return <motion.div className="silk-card" {...tilt} style={{ ...tilt.style, background: card.bg, rotate: card.rot, y: card.y }} whileHover={tilt.reducedMotion ? undefined : { y: card.y - 10, z: 16, rotate: 0 }} whileTap={{ scale: 0.97 }} transition={{ type: 'spring', stiffness: 240, damping: 24 }}>
+    <div className="silk-bg-title">{card.title}</div>
+    <button type="button" className={`silk-wish ${wished ? 'wished' : ''}`} aria-label="Wishlist" onClick={() => onWish(product)}><Heart size={15} fill={wished ? 'currentColor' : 'none'} /></button>
+    <img loading="lazy" src={img(card.image, 600)} alt={card.title} />
+    <div className="silk-card-foot"><span>{money(card.price)}</span><button type="button" className="silk-plus" aria-label={`Add ${card.title}`} onClick={() => onAdd(product)}><Plus size={16} /></button></div>
+  </motion.div>;
 }
 
 export function BridalCarousel({ catalog, wish, onAdd, onWish }) {

@@ -22,6 +22,7 @@ import CardSplitAccordion from './components/CardSplitAccordion.jsx';
 import './accordion.css';
 import './scroll-story.css';
 const AtelierShowcase3D = lazy(() => import('./components/AtelierShowcase3D.jsx'));
+const HeroSilk3D = lazy(() => import('./components/HeroSilk3D.jsx'));
 const AdminPage = lazy(() => import('./components/AdminPage.jsx'));
 
 const ATELIER_CHAPTERS = [
@@ -309,6 +310,9 @@ function App() {
               <button className="button button-maroon" onClick={()=>navigate('/bridal')}>Bridal &amp; Try the Look <ArrowUpRight size={15}/></button>
               <button className="btn-white-pill" onClick={()=>navigate('/shop',{category:'All pieces'})}>Browse Catalog <ArrowUpRight size={15}/></button>
             </div>
+          </motion.div>
+          <motion.div className="hero-silk-wrap" initial={{ opacity: 0, x: 36, scale: 0.92 }} animate={{ opacity: 1, x: 0, scale: 1 }} transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}>
+            <Suspense fallback={<div className="hero-silk-loading" aria-hidden="true"/>}><HeroSilk3D/></Suspense>
           </motion.div>
         </div>
         <div className="maroon-ticker"><div className="ticker-track">{Array.from({length:4},(_,i)=><span key={i}>TRY THE LOOK <b>✦</b> PURE ZARI SILKS <b>✦</b> KUNDAN &amp; TEMPLE JEWELLERY <b>✦</b> PAN-INDIA COD <b>✦</b> BRIDAL HEIRLOOMS <b>✦</b></span>)}</div></div>
