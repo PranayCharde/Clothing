@@ -1,0 +1,112 @@
+/* Card Split Accordion — heritage themed port of the Watermelon split accordion */
+.split-accordion {
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+.split-item {
+  border-style: solid;
+  border-color: var(--line);
+  background: transparent;
+  overflow: hidden;
+  transition: background 0.3s ease;
+}
+.split-item.is-open { background: #fff; }
+.split-item-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.split-item-icon {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(197, 155, 78, 0.45);
+  background: #fcfaf6;
+  color: var(--gold);
+  display: grid;
+  place-items: center;
+  transition: background 0.25s, color 0.25s;
+}
+.split-item.is-open .split-item-icon {
+  background: var(--maroon);
+  border-color: var(--maroon);
+  color: var(--gold-light);
+}
+.split-item-title {
+  flex: 1;
+  font: 500 15px/1.35 var(--serif);
+  color: var(--ink);
+  letter-spacing: 0.01em;
+}
+.split-chevron {
+  color: var(--muted);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s;
+  flex-shrink: 0;
+}
+.split-chevron.open { transform: rotate(180deg); color: var(--maroon); }
+.split-item-body { overflow: hidden; }
+.split-item-inner {
+  padding: 2px 18px 20px 66px;
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--muted);
+}
+.split-item-inner a { color: var(--maroon); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+.faq-section {
+  position: relative;
+  background: radial-gradient(circle at 85% 10%, rgba(197, 155, 78, 0.14), transparent 55%), #fff;
+  border-top: 1px solid var(--line);
+  overflow: hidden;
+}
+.faq-section::before {
+  content: '✳';
+  position: absolute;
+  right: 6%;
+  top: 8%;
+  font-size: 90px;
+  color: rgba(197, 155, 78, 0.12);
+  pointer-events: none;
+}
+.faq-grid {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  gap: 56px;
+  align-items: start;
+}
+.faq-copy h2 { font: 600 clamp(30px, 3.6vw, 44px)/1.1 var(--serif); margin: 10px 0 14px; }
+.faq-copy p { font-size: 13px; color: var(--muted); line-height: 1.75; max-width: 360px; }
+.faq-note {
+  margin-top: 22px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  border: 1px solid rgba(197, 155, 78, 0.45);
+  border-radius: 999px;
+  padding: 9px 16px;
+  background: #fcfaf6;
+}
+.faq-note svg { color: var(--maroon); }
+
+@media (max-width: 860px) {
+  .faq-grid { grid-template-columns: 1fr; gap: 32px; }
+  .faq-copy h2 { font-size: 30px; }
+}
+@media (max-width: 560px) {
+  .split-item-inner { padding-left: 18px; }
+  .split-item-head { padding: 14px 14px; gap: 11px; }
+  .split-item-title { font-size: 13px; }
+}

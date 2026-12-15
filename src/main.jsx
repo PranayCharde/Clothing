@@ -1,7 +1,7 @@
 import React, { lazy, Suspense, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
-import { ArrowDown, ArrowRight, ArrowUpRight, Camera, Check, ChevronDown, Heart, Menu, MessageCircle, Minus, Moon, Plus, Search, ShoppingBag, Sparkles, Sun, X } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUpRight, Camera, Check, ChevronDown, Gem, Heart, Menu, MessageCircle, Minus, Moon, Plus, RefreshCcw, Ruler, Search, ShoppingBag, Sparkles, Sun, Truck, X } from 'lucide-react';
 import './style.css';
 import './details.css';
 import './forms.css';
@@ -11,13 +11,16 @@ import './noolam.css';
 import { fetchCatalog, productImage } from './services/catalog.js';
 import { api, openRazorpayCheckout } from './services/api.js';
 import { buildWhatsAppUrl, checkPincode, computeGstBreakdown, money, validateCoupon } from './services/features.js';
-import { useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
+import { useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
 import Lenis from 'lenis';
 import OrdersDialog from './components/OrdersDialog.jsx';
 import PolicyDialog from './components/PolicyDialog.jsx';
 import ProductReviews from './components/ProductReviews.jsx';
 import { OrdersPage, PoliciesPage } from './components/PageViews.jsx';
 import { BridalCarousel, PickASilk, SixMoods, TheHeritageRail, TheMuseShowcase, TryTheLook } from './components/ShowroomSections.jsx';
+import CardSplitAccordion from './components/CardSplitAccordion.jsx';
+import './accordion.css';
+import './scroll-story.css';
 const HeroJewellery = lazy(() => import('./components/HeroJewellery.jsx'));
 const AtelierShowcase3D = lazy(() => import('./components/AtelierShowcase3D.jsx'));
 const AdminPage = lazy(() => import('./components/AdminPage.jsx'));
@@ -33,6 +36,14 @@ const CRAFT_STEPS = [
   { step: '02 / PURE SILK', title: 'Patiently woven', copy: 'Master weavers in Banaras and Bengal spend weeks on a single loom, interlacing pure mulberry silk with antique zari.' },
   { step: '03 / ARTISAN SETTING', title: 'Finished to keep', copy: 'Each kundan stone and pearl drop is set individually, then inspected for weight, balance, and skin-friendly comfort.' },
   { step: '04 / HEIRLOOM BOX', title: 'Packed with care', copy: 'Wrapped in breathable muslin and rigid keepsake boxes so your pieces stay luminous for decades to come.' },
+];
+
+const FAQ_ITEMS = [
+  { id: 1, title: 'Are these real gold and pearls?', icon: <Gem size={16} />, content: 'Our jewellery is imitation kundan, polki and temple-style work — crafted to look and feel like heirlooms without the heavy price. Every piece is checked for a skin-friendly finish and nickel-safe plating before it leaves the studio.' },
+  { id: 2, title: 'Do you deliver pan-India with COD?', icon: <Truck size={16} />, content: 'Yes. We ship across India with Cash on Delivery and prepaid options. Orders above ₹5,000 ship free, and every parcel is insured, tracked, and packed in a keepsake box so it arrives exactly as intended.' },
+  { id: 3, title: 'How do I find my perfect size?', icon: <Ruler size={16} />, content: 'Saree blouses are made to measure — share your bust, waist and sleeve length at checkout or on WhatsApp and our stylists will guide you. Jewellery follows standard Indian sizing, and bangles include a free exchange.' },
+  { id: 4, title: 'What is your return & care policy?', icon: <RefreshCcw size={16} />, content: 'Unworn pieces can be returned within 7 days of delivery. Store silk in muslin, keep perfume away from the fabric, and polish gold-tone jewellery with a soft dry cloth to keep it luminous for years.' },
+  { id: 5, title: 'Can I book a bridal consultation?', icon: <Sparkles size={16} />, content: 'Absolutely — our stylists curate saree and jewellery pairings for weddings, receptions and mehendi. Message us on WhatsApp or book a free video consultation; we will build your look piece by piece.' },
 ];
 
 const products = [
@@ -70,7 +81,29 @@ function App() {
   const lookbookMidY=useSpring(useTransform(lookbookProgress,[0,1],[-18,22]),{stiffness:65,damping:26});
   const lookbookRightY=useSpring(useTransform(lookbookProgress,[0,1],[36,-24]),{stiffness:65,damping:26});
   const storyImageY=useSpring(useTransform(storyProgress,[0,1],[34,-34]),{stiffness:60,damping:25,mass:.35});
+  const heroPX=useMotionValue(0);
+  const heroPY=useMotionValue(0);
+  const heroPXs=useSpring(heroPX,{stiffness:55,damping:18,mass:.4});
+  const heroPYs=useSpring(heroPY,{stiffness:55,damping:18,mass:.4});
+  const heroRotX=useTransform(heroPYs,v=>v*-4);
+  const heroRotY=useTransform(heroPXs,v=>v*5);
+  const badgeRotX=useTransform(heroPYs,v=>v*7);
+  const badgeRotY=useTransform(heroPXs,v=>v*-9);
+  const heroPointerMove=e=>{
+    if(reduceMotion||e.pointerType!=='mouse')return;
+    const r=e.currentTarget.getBoundingClientRect();
+    heroPX.set(((e.clientX-r.left)/r.width)-0.5);
+    heroPY.set(((e.clientY-r.top)/r.height)-0.5);
+  };
+  const heroPointerLeave=()=>{heroPX.set(0);heroPY.set(0)};
   const [atelierIndex, setAtelierIndex] = useState(0);
+  React.useEffect(() => {
+    const unsubscribe = atelierProgress.on('change', progress => {
+      const chapter = Math.min(2, Math.floor(Math.min(0.999, progress) * 3));
+      setAtelierIndex(current => current === chapter ? current : chapter);
+    });
+    return unsubscribe;
+  }, [atelierProgress]);
   const [route, setRoute] = useState(() => (typeof window !== 'undefined' ? window.location.pathname : '/'));
   const [policyTab, setPolicyTab] = useState('shipping');
   const [darkMode, setDarkMode] = useState(() => (typeof window !== 'undefined' && localStorage.getItem('mahalakshmi-theme') === 'dark'));
@@ -271,13 +304,13 @@ function App() {
   return <>
     <motion.div className="page-progress" style={{scaleX:pageProgress}} aria-hidden="true" />
     {isHome ? (
-      <section className="showroom-hero" id="top" ref={heroRef}>
-        <motion.img className="showroom-hero-bg" style={{scale:reduceMotion?1:heroImageScale}} src={img('photo-1610030469983-98e550d6193c',1800)} alt="Mahalaxmi heritage saree and jewellery showroom"/>
+      <section className="showroom-hero" id="top" ref={heroRef} onPointerMove={heroPointerMove} onPointerLeave={heroPointerLeave}>
+        <motion.img className="showroom-hero-bg" style={{y:reduceMotion?0:heroImageY,scale:reduceMotion?1:heroImageScale}} src={img('photo-1610030469983-98e550d6193c',1800)} alt="Mahalaxmi heritage saree and jewellery showroom"/>
         <div className="showroom-hero-scrim" aria-hidden="true"/>
         <div className="pill-nav-wrap">{pillNav}</div>
         <AnimatePresence>{searchOpen&&<motion.div className="search-panel" initial={{height:0,opacity:0}} animate={{height:'auto',opacity:1}} exit={{height:0,opacity:0}}><Search size={19}/><input autoFocus placeholder="Search sarees, kundan, jhumkas..." value={query} onChange={e=>{setQuery(e.target.value);if(route!=='/shop')navigate('/shop');}}/><button onClick={()=>{setQuery('');setSearchOpen(false)}}><X size={18}/></button></motion.div>}</AnimatePresence>
         <div className="showroom-hero-body">
-          <motion.div className="showroom-hero-copy" style={{y:reduceMotion?0:heroCopyY}}>
+          <motion.div className="showroom-hero-copy" style={{y:reduceMotion?0:heroCopyY,rotateX:reduceMotion?0:heroRotX,rotateY:reduceMotion?0:heroRotY,transformPerspective:950}}>
             <div className="showroom-chip">✦ HERITAGE SILKS · 22K IMITATION JEWELLERY</div>
             <h1>Woven for<br/>the Divine.</h1>
             <p>Handloom Kanjeevaram &amp; Banarasi silks paired with skin-safe Kundan, Polki, and Temple jewellery — crafted for your most treasured vows and celebrations.</p>
@@ -286,11 +319,11 @@ function App() {
               <button className="btn-white-pill" onClick={()=>navigate('/shop',{category:'All pieces'})}>Browse Catalog <ArrowUpRight size={15}/></button>
             </div>
           </motion.div>
-          <div className="showroom-3d-badge">
+          <motion.div className="showroom-3d-badge" style={{rotateX:reduceMotion?0:badgeRotX,rotateY:reduceMotion?0:badgeRotY,transformPerspective:700}}>
             {modelReady
               ? <Suspense fallback={<div className="atelier-drag-hint">LOADING 3D…</div>}><HeroJewellery scrollProgress={modelProgress}/></Suspense>
               : <button className="atelier-drag-hint" style={{position:'static',transform:'none',margin:'auto',border:0,background:'none',color:'#d7be8e'}} onClick={()=>setModelReady(true)}>VIEW 3D BANGLE</button>}
-          </div>
+          </motion.div>
         </div>
         <div className="maroon-ticker"><div className="ticker-track">{Array.from({length:4},(_,i)=><span key={i}>TRY THE LOOK <b>✦</b> PURE ZARI SILKS <b>✦</b> KUNDAN &amp; TEMPLE JEWELLERY <b>✦</b> PAN-INDIA COD <b>✦</b> BRIDAL HEIRLOOMS <b>✦</b></span>)}</div></div>
       </section>
@@ -318,7 +351,8 @@ function App() {
         <div className="center-action"><button className="button button-outline" onClick={()=>{setFilter('All pieces');setQuery('')}}>Explore all pieces <ArrowRight size={16}/></button></div>
       </section>}
       {isHome && <motion.section className="category-band section-pad" initial={{opacity:0,y:35}} whileInView={{opacity:1,y:0}} viewport={{once:true,amount:.16}} transition={{duration:.75,ease:[.22,1,.36,1]}}><div className="category-intro"><div className="eyebrow">FIND YOUR FEELING</div><h2>What are we<br/><em>dressing for?</em></h2><p>Little rituals deserve a lovely outfit, too.</p></div><button className="category-tile tile-saree" onClick={()=>goShop('Sarees')}><img src={img('photo-1610030469983-98e550d6193c',900)}/><span>01 / THE SAREE EDIT</span><div><h3>Softly<br/>unforgettable.</h3><ArrowUpRight/></div></button><button className="category-tile tile-jewel" onClick={()=>goShop('Jewellery')}><img src={img('photo-1617038220319-276d3cfab638',800)}/><span>02 / THE JEWELLERY BOX</span><div><h3>A little<br/>more you.</h3><ArrowUpRight/></div></button></motion.section>}
-      {showAtelier && <section className="atelier-band section-pad" id="atelier" ref={atelierRef}>
+      {showAtelier && <section className="atelier-band atelier-scroll" id="atelier" ref={atelierRef}>
+       <div className="atelier-sticky">
         <motion.div className="atelier-stage" initial={{opacity:0,scale:.97}} whileInView={{opacity:1,scale:1}} viewport={{once:true,amount:.2}} transition={{duration:.7,ease:[.22,1,.36,1]}}>
           <Suspense fallback={<div className="atelier-drag-hint">LOADING 3D ATELIER…</div>}>
             <AtelierShowcase3D activeIndex={atelierIndex} scrollProgress={atelierModelProgress}/>
@@ -328,6 +362,7 @@ function App() {
           <div className="eyebrow"><span/> THE 3D ATELIER SHOWCASE</div>
           <h2>Crafted in <em>three dimensions.</em></h2>
           <p>Inspect our signature heirloom silhouettes in real-time 3D. Drag to turn each piece or scroll to watch the light shift across gold and pearl.</p>
+          <div className="atelier-scroll-state"><div className="atelier-scroll-track"><motion.i style={{scaleX:reduceMotion?1:atelierModelProgress}}/></div><span>SCROLL TO EXPLORE <b>0{atelierIndex+1} / 03</b></span></div>
           <div className="atelier-chapters">
             {ATELIER_CHAPTERS.map((ch, idx) => (
               <button key={ch.code} type="button" className={`atelier-chapter ${atelierIndex===idx?'active':''}`} onClick={()=>setAtelierIndex(idx)}>
@@ -338,6 +373,7 @@ function App() {
             ))}
           </div>
         </motion.div>
+       </div>
       </section>}
       {showStory && <motion.section className="story" id="story" ref={storyRef} initial={route==='/story'?{opacity:1,y:0}:{opacity:0,y:38}} whileInView={{opacity:1,y:0}} viewport={{once:true,amount:.12}} transition={{duration:.75,ease:[.22,1,.36,1]}}><div className="story-image"><motion.img style={{y:reduceMotion?0:storyImageY,scale:1.08}} src={img('photo-1609357605129-26f69add5d6e',1100)} alt="Craftsperson carefully preparing jewellery"/><span className="image-stamp">WITH LOVE,<br/>ALWAYS <i>✳</i></span></div><div className="story-copy"><div className="eyebrow">A NOTE FROM US</div><h2>Not just worn.<br/><em>Remembered.</em></h2><p>We believe the things we wear can hold a little of who we are. So we seek out the thoughtful weavers, the patient hands, the details that feel like they were always meant to be yours.</p><p>Every Mahalaxmi piece begins with a person, a story, and the hope that it finds its way into yours.</p><a href="#journal" className="text-link">A little more about us <ArrowRight size={15}/></a><div className="signature">With love, <em>Mahalaxmi</em></div></div></motion.section>}
       {showAtelier && <section className="craft-band section-pad" id="craft" ref={craftRef}>
@@ -376,6 +412,17 @@ function App() {
           </motion.div>
         </div>
       </section>}
+      {isHome && <section className="faq-section section-pad">
+        <motion.div className="faq-grid" initial={{opacity:0,y:30}} whileInView={{opacity:1,y:0}} viewport={{once:true,amount:.2}} transition={{duration:.7,ease:[.22,1,.36,1]}}>
+          <div className="faq-copy">
+            <div className="eyebrow">QUESTIONS, ANSWERED</div>
+            <h2>A few things<br/><em>worth knowing.</em></h2>
+            <p>Everything you need before your parcel leaves the studio — materials, delivery, sizing, and how we care for each piece.</p>
+            <div className="faq-note"><MessageCircle size={14}/> Still curious? Our WhatsApp concierge replies within hours.</div>
+          </div>
+          <CardSplitAccordion items={FAQ_ITEMS}/>
+        </motion.div>
+      </section>}
       {showStory && <motion.section className="quote section-pad" initial={{opacity:0,y:28}} whileInView={{opacity:1,y:0}} viewport={{once:true,amount:.35}} transition={{duration:.7}}><div className="quote-mark">“</div><blockquote>Some things become part of your story<br/>the moment you put them on.</blockquote><div className="quote-by"><span/> A NOTE WE KEEP CLOSE <span/></div><div className="quote-spark">✳</div></motion.section>}
       {showStory && <motion.section className="newsletter" id="journal" initial={{opacity:0,y:32}} whileInView={{opacity:1,y:0}} viewport={{once:true,amount:.24}} transition={{duration:.7}}><div className="newsletter-flower">✳</div><div className="eyebrow">LETTERS, NOT NOISE</div><h2>A little lovely<br/><em>in your inbox.</em></h2><p>New pieces, thoughtful stories, and a first look at what’s next.</p>{joined?<div className="joined"><Check size={17}/> You’re on the list. Look out for a note from us.</div>:<form className="email-form" onSubmit={async e=>{e.preventDefault();setEmailError('');try{await api('/api/newsletter',{method:'POST',body:{email}});setJoined(true)}catch(error){setEmailError(error.message)}}}><input type="email" required placeholder="Your email address" value={email} onChange={e=>setEmail(e.target.value)}/><button aria-label="Subscribe"><ArrowRight/></button></form>}{emailError&&<div className="form-error newsletter-error">{emailError}</div>}<small>By joining, you agree to receive occasional notes from Mahalaxmi.</small></motion.section>}
     </main>
@@ -390,7 +437,26 @@ function App() {
     <AnimatePresence>{toast&&<motion.div className="toast" initial={{y:18,opacity:0}} animate={{y:0,opacity:1}} exit={{y:10,opacity:0}}><Check size={16}/>{toast}</motion.div>}</AnimatePresence>
   </>;
 }
-function ProductCard({p,index,wished,onAdd,onWish,onOpen}) { return <motion.article className="product-card" initial={{opacity:0,y:20}} whileInView={{opacity:1,y:0}} viewport={{once:true,amount:.12}} transition={{duration:.45,delay:(index%4)*.07}}><div className="product-photo" style={{'--tone':p.color}} onClick={()=>onOpen(p)} role="button" tabIndex="0" onKeyDown={e=>e.key==='Enter'&&onOpen(p)}><img loading="lazy" src={productImage(p,700)} alt={p.name}/><span className="product-tag">{p.tag}</span><button className={`wish-btn ${wished?'wished':''}`} aria-label={wished?'Remove from wishlist':'Add to wishlist'} onClick={e=>{e.stopPropagation();onWish(p)}}><Heart size={18} fill={wished?'currentColor':'none'}/></button><button className="quick-add" disabled={p.stock===0} onClick={e=>{e.stopPropagation();onAdd(p)}}>{p.stock===0?'Sold out':<>Add to bag <Plus size={15}/></>}</button></div><div className="product-meta product-open" onClick={()=>onOpen(p)}><span>{p.category} <i>·</i> {p.type}</span><div className="product-title"><h3>{p.name}</h3><b>{money(p.price)}</b></div><p>{p.detail}</p>{p.old&&<small><s>{money(p.old)}</s> <span>Save {Math.round((1-p.price/p.old)*100)}%</span></small>}</div></motion.article> }
+function ProductCard({p,index,wished,onAdd,onWish,onOpen}) {
+  const reduce=useReducedMotion();
+  const cardRef=useRef(null);
+  const {scrollYProgress:cardProgress}=useScroll({target:cardRef,offset:['start end','end start']});
+  const scrollTiltX=useSpring(useTransform(cardProgress,[0,1],[4,-4]),{stiffness:75,damping:24});
+  const scrollTiltY=useSpring(useTransform(cardProgress,[0,1],[-2.2,2.2]),{stiffness:75,damping:24});
+  const scrollLift=useSpring(useTransform(cardProgress,[0,1],[18,-18]),{stiffness:75,damping:24});
+  const tiltX=useMotionValue(0);
+  const tiltY=useMotionValue(0);
+  const rotX=useTransform([tiltX,scrollTiltX],([pointer,scroll])=>pointer+scroll);
+  const rotY=useTransform([tiltY,scrollTiltY],([pointer,scroll])=>pointer+scroll);
+  const onTiltMove=e=>{
+    if(reduce||e.pointerType!=='mouse')return;
+    const r=e.currentTarget.getBoundingClientRect();
+    tiltY.set(((e.clientX-r.left)/r.width-0.5)*9);
+    tiltX.set(-((e.clientY-r.top)/r.height-0.5)*7);
+  };
+  const onTiltLeave=()=>{tiltX.set(0);tiltY.set(0)};
+  return <motion.article ref={cardRef} className="product-card" initial={{opacity:0}} whileInView={{opacity:1}} viewport={{once:true,amount:.12}} transition={{duration:.45,delay:(index%4)*.07}} style={{y:reduce?0:scrollLift,rotateX:reduce?0:rotX,rotateY:reduce?0:rotY,transformPerspective:900,transformStyle:'preserve-3d'}} onPointerMove={onTiltMove} onPointerLeave={onTiltLeave}><div className="product-photo" style={{'--tone':p.color,transform:'translateZ(12px)'}} onClick={()=>onOpen(p)} role="button" tabIndex="0" onKeyDown={e=>e.key==='Enter'&&onOpen(p)}><img loading="lazy" src={productImage(p,700)} alt={p.name}/><span className="product-tag">{p.tag}</span><button className={`wish-btn ${wished?'wished':''}`} aria-label={wished?'Remove from wishlist':'Add to wishlist'} onClick={e=>{e.stopPropagation();onWish(p)}}><Heart size={18} fill={wished?'currentColor':'none'}/></button><button className="quick-add" disabled={p.stock===0} onClick={e=>{e.stopPropagation();onAdd(p)}}>{p.stock===0?'Sold out':<>Add to bag <Plus size={15}/></>}</button></div><div className="product-meta product-open" style={{transform:'translateZ(20px)'}} onClick={()=>onOpen(p)}><span>{p.category} <i>·</i> {p.type}</span><div className="product-title"><h3>{p.name}</h3><b>{money(p.price)}</b></div><p>{p.detail}</p>{p.old&&<small><s>{money(p.old)}</s> <span>Save {Math.round((1-p.price/p.old)*100)}%</span></small>}</div></motion.article>;
+}
 
 function AuthDialog({open,mode,setMode,error,onClose,onSubmit}) { return <AnimatePresence>{open&&<><motion.div className="scrim" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={onClose}/><div className="modal-center-wrap"><motion.section role="dialog" aria-modal="true" aria-label={mode==='login'?'Sign in':'Create account'} className="form-dialog" initial={{opacity:0,y:18}} animate={{opacity:1,y:0}} exit={{opacity:0,y:12}}><button className="dialog-close icon-btn" onClick={onClose} aria-label="Close"><X/></button><div className="eyebrow">A PLACE TO KEEP YOUR LOVELY THINGS</div><h2>{mode==='login'?'Welcome back.':'Come on in.'}</h2><p>Sign in to keep your bag and your moments together.</p><form onSubmit={event=>{event.preventDefault();const form=new FormData(event.currentTarget);onSubmit({...(mode==='register'?{name:form.get('name')}:{}) ,email:form.get('email'),password:form.get('password')})}}>{mode==='register'&&<label>Your name<input name="name" autoComplete="name" minLength="2" required/></label>}<label>Email address<input name="email" type="email" autoComplete="email" required/></label><label>Password<input name="password" type="password" autoComplete={mode==='login'?'current-password':'new-password'} minLength="8" required/></label>{error&&<div className="form-error">{error}</div>}<button className="button button-dark form-submit">{mode==='login'?'Sign in':'Create account'} <ArrowRight size={15}/></button></form><div className="form-switch">{mode==='login'?<>New around here? <button onClick={()=>setMode('register')}>Create an account</button></>:<>Already have an account? <button onClick={()=>setMode('login')}>Sign in</button></>}</div></motion.section></div></>}</AnimatePresence> }
 

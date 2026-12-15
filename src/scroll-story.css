@@ -1,0 +1,87 @@
+/* Pinned 3D atelier: the scroll position selects both camera and heirloom chapter. */
+.atelier-scroll {
+  --atelier-gold: #d7be8e;
+  min-height: 205svh;
+  padding: 0;
+  display: block;
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 18% 44%, rgba(197,155,78,.12), transparent 38%),
+    linear-gradient(135deg,#fbf9f5 0%,#eee7dc 52%,#f8f4ec 100%);
+}
+.atelier-sticky {
+  position: sticky;
+  top: 0;
+  min-height: 100svh;
+  height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(0,1.05fr) minmax(0,.95fr);
+  gap: clamp(28px,5vw,72px);
+  align-items: center;
+  padding: clamp(88px,11vh,118px) 10.5% 36px;
+}
+.atelier-stage {
+  height: min(66vh,590px);
+  min-height: 370px;
+  background:
+    radial-gradient(circle at 50% 48%, rgba(215,190,142,.34), rgba(237,231,220,.56) 48%, rgba(87,49,36,.05) 78%),
+    linear-gradient(145deg,rgba(255,255,255,.5),rgba(220,207,184,.18));
+  border: 1px solid rgba(168,134,88,.34);
+  box-shadow: 0 30px 90px rgba(68,41,26,.12), inset 0 1px rgba(255,255,255,.9);
+  transform-style: preserve-3d;
+  perspective: 1100px;
+}
+.atelier-copy { max-width: 620px; }
+.atelier-scroll-state { margin: 20px 0 16px; }
+.atelier-scroll-track { height: 2px; background: rgba(140,103,57,.2); overflow: hidden; }
+.atelier-scroll-track i { display:block; width:100%; height:100%; background:linear-gradient(90deg,#8a2431,#d2ad69); transform-origin:left; }
+.atelier-scroll-state>span { display:flex; justify-content:space-between; margin-top:8px; font-size:7px; letter-spacing:.15em; color:#837866; }
+.atelier-scroll-state b { color:#76562e; font-weight:600; }
+.atelier-chapters { gap:8px; }
+.atelier-chapter { padding:12px 15px; transform-style:preserve-3d; }
+.atelier-chapter.active { transform:translateX(5px) translateZ(8px); box-shadow:0 14px 32px rgba(57,37,24,.09); }
+.atelier-chapter p { max-width:48ch; }
+.atelier-canvas-wrap { transform:translateZ(1px); }
+.showroom-hero-body { perspective:1300px; transform-style:preserve-3d; }
+.showroom-hero-copy { transform-style:preserve-3d; backface-visibility:hidden; }
+.showroom-3d-badge { transform-style:preserve-3d; box-shadow:0 26px 90px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.16); }
+.category-tile { transform-style:preserve-3d; perspective:1000px; transition:transform .55s cubic-bezier(.2,.65,.3,1),box-shadow .55s; }
+.category-tile:hover { transform:translateY(-7px) rotateX(1.5deg) rotateY(-1deg); box-shadow:0 28px 55px rgba(39,24,17,.18); }
+.product-grid { perspective:1500px; }
+.product-card { transform-style:preserve-3d; will-change:transform; }
+.product-photo { transform-style:preserve-3d; }
+.lookbook-grid { perspective:1400px; }
+.lookbook-card { transform-style:preserve-3d; will-change:transform; }
+.lookbook-card img { transform:translateZ(12px); }
+.craft-step { transform-style:preserve-3d; transition:transform .4s, border-color .4s; }
+.craft-step:hover { transform:translateY(-5px) rotateX(2deg) translateZ(8px); border-color:rgba(215,190,142,.52); }
+@media(max-width:900px) {
+  .atelier-scroll { min-height:205svh; }
+  .atelier-sticky { padding:86px 6% 28px; gap:28px; }
+  .atelier-stage { height:58vh; min-height:320px; }
+}
+@media(max-width:620px) {
+  .atelier-scroll { min-height:190svh; }
+  .atelier-sticky { grid-template-columns:1fr; grid-template-rows:39svh minmax(0,1fr); gap:8px; padding:70px 5% 12px; align-content:start; }
+  .atelier-stage { height:100%; min-height:0; }
+  .atelier-copy { min-height:0; overflow:hidden; }
+  .atelier-copy h2 { font-size:clamp(27px,7.2vw,36px); margin:8px 0; }
+  .atelier-copy>p { font-size:8px; line-height:1.55; margin:0; }
+  .atelier-scroll-state { margin:8px 0; }
+  .atelier-scroll-state>span { margin-top:5px; font-size:6px; }
+  .atelier-chapters { display:block; }
+  .atelier-chapter { display:none; padding:9px 11px; }
+  .atelier-chapter.active { display:block; }
+  .atelier-chapter-head { margin-bottom:2px; }
+  .atelier-chapter h3 { font-size:15px; margin-bottom:2px; }
+  .atelier-chapter p { font-size:8px; line-height:1.45; }
+  .category-tile:hover { transform:translateY(-3px); }
+  .craft-step:hover { transform:none; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .atelier-scroll { min-height:auto; }
+  .atelier-sticky { position:relative; top:auto; height:auto; min-height:0; }
+  .atelier-chapter { transition:none; }
+  .product-card,.lookbook-card { will-change:auto; }
+}
