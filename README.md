@@ -1,8 +1,8 @@
 # Mahalaxmi
 
-An editorial storefront for women's sarees and imitation jewellery, built with React and Vite. The API is an Express and MongoDB service.
+An editorial storefront for women's sarees and imitation jewellery, built with Next.js App Router and React. The API is an Express and MongoDB service.
 
-The hero includes a custom React Three Fiber jewellery model with Drei drag controls. It rotates with the hero's scroll progress, while the page uses Framer Motion for parallax and section reveals. On small screens, the model is a light static preview until tapped; on desktop, the 3D chunk loads after the page becomes idle. Reduced-motion preferences are respected.
+The storefront uses React Three Fiber for the floating silk hero and interactive jewellery atelier, and Framer Motion for parallax, pointer response and section reveals. The 3D scenes load on the client, and reduced-motion preferences are respected.
 
 ## Run the storefront
 
@@ -10,6 +10,8 @@ The hero includes a custom React Three Fiber jewellery model with Drei drag cont
 npm install
 npm run dev
 ```
+
+Next.js serves the storefront at `http://localhost:3000`. Use `npm run build` to create the production build and `npm run start` to serve it.
 
 The storefront loads live products from the API when it is running, then falls back to the preview catalog if the API is offline. Guest cart and wishlist state persist in local storage. Sign in or register to use server-backed checkout.
 

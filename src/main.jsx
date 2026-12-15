@@ -1,13 +1,9 @@
-import React, { lazy, Suspense, useMemo, useRef, useState } from 'react';
-import { createRoot } from 'react-dom/client';
+"use client";
+
+import React, { Suspense, useMemo, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { ArrowDown, ArrowRight, ArrowUpRight, Camera, Check, ChevronDown, Gem, Heart, Menu, MessageCircle, Minus, Moon, Plus, RefreshCcw, Ruler, Search, ShoppingBag, Sparkles, Sun, Truck, X } from 'lucide-react';
-import './style.css';
-import './details.css';
-import './forms.css';
-import './motion.css';
-import './features.css';
-import './noolam.css';
 import { fetchCatalog, productImage } from './services/catalog.js';
 import { api, openRazorpayCheckout } from './services/api.js';
 import { buildWhatsAppUrl, checkPincode, computeGstBreakdown, money, validateCoupon } from './services/features.js';
@@ -19,11 +15,9 @@ import ProductReviews from './components/ProductReviews.jsx';
 import { OrdersPage, PoliciesPage } from './components/PageViews.jsx';
 import { BridalCarousel, PickASilk, SixMoods, TheHeritageRail, TheMuseShowcase, TryTheLook } from './components/ShowroomSections.jsx';
 import CardSplitAccordion from './components/CardSplitAccordion.jsx';
-import './accordion.css';
-import './scroll-story.css';
-const AtelierShowcase3D = lazy(() => import('./components/AtelierShowcase3D.jsx'));
-const HeroSilk3D = lazy(() => import('./components/HeroSilk3D.jsx'));
-const AdminPage = lazy(() => import('./components/AdminPage.jsx'));
+const AtelierShowcase3D = dynamic(() => import('./components/AtelierShowcase3D.jsx'), { ssr: false, loading: () => <div className="atelier-drag-hint">LOADING 3D ATELIER…</div> });
+const HeroSilk3D = dynamic(() => import('./components/HeroSilk3D.jsx'), { ssr: false, loading: () => <div className="hero-silk-loading" aria-hidden="true"/> });
+const AdminPage = dynamic(() => import('./components/AdminPage.jsx'), { ssr: false, loading: () => <div className="orders-empty">Loading Admin Console…</div> });
 
 const ATELIER_CHAPTERS = [
   { code: '01 / KUNDAN', tag: '22K GOLD TONE · JAIPUR', title: 'The Aaina Kundan Pendant', copy: 'Hand-set glass kundan framed by luminous pearl drops, balanced to catch warm evening light.' },
@@ -58,7 +52,7 @@ const products = [
 ];
 const img = (id, w=800) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=85`;
 
-function App() {
+export default function App({ initialRoute = '/' }) {
   const reduceMotion=useReducedMotion();
   const heroRef=useRef(null);
   const storyRef=useRef(null);
@@ -101,13 +95,14 @@ function App() {
     });
     return unsubscribe;
   }, [atelierProgress]);
-  const [route, setRoute] = useState(() => (typeof window !== 'undefined' ? window.location.pathname : '/'));
+  const [route, setRoute] = useState(initialRoute);
   const [policyTab, setPolicyTab] = useState('shipping');
-  const [darkMode, setDarkMode] = useState(() => (typeof window !== 'undefined' && localStorage.getItem('mahalakshmi-theme') === 'dark'));
+  const [darkMode, setDarkMode] = useState(false);
+  const [storageReady, setStorageReady] = useState(false);
   React.useEffect(() => {
     document.documentElement.classList.toggle('dark', darkMode);
-    localStorage.setItem('mahalakshmi-theme', darkMode ? 'dark' : 'light');
-  }, [darkMode]);
+    if (storageReady) localStorage.setItem('mahalakshmi-theme', darkMode ? 'dark' : 'light');
+  }, [darkMode, storageReady]);
   React.useEffect(() => {
     const onPop = () => setRoute(window.location.pathname || '/');
     const onKey = e => {
@@ -129,12 +124,11 @@ function App() {
     if (lenisRef.current) lenisRef.current.scrollTo(0, { immediate: true });
     else window.scrollTo({ top: 0, behavior: 'auto' });
   };
-  const [cart, setCart] = useState(()=>{try{return JSON.parse(localStorage.getItem('mahalaxmi-cart')||'{}')}catch{return {}}});
-  const [wish, setWish] = useState(()=>{try{return JSON.parse(localStorage.getItem('mahalaxmi-wishlist')||'[]')}catch{return []}});
+  const [cart, setCart] = useState({});
+  const [wish, setWish] = useState([]);
   const [catalog,setCatalog]=useState(products);
   const [catalogMode,setCatalogMode]=useState('sample');
-  const [smallScreen,setSmallScreen]=useState(()=>typeof window!=='undefined'&&window.matchMedia('(max-width: 620px)').matches);
-  const [session,setSession]=useState(()=>{try{return JSON.parse(localStorage.getItem('mahalaxmi-session')||'null')}catch{return null}});
+  const [session,setSession]=useState(null);
   const [authOpen,setAuthOpen]=useState(false);
   const [authMode,setAuthMode]=useState('login');
   const [authError,setAuthError]=useState('');
@@ -168,9 +162,17 @@ function App() {
   const discount = appliedCoupon ? Math.min(appliedCoupon.discount, total) : 0;
   const discountedTotal = Math.max(0, total - discount);
   const shippingCost = discountedTotal >= 5000 || discountedTotal === 0 ? 0 : 150;
-  React.useEffect(()=>localStorage.setItem('mahalaxmi-cart',JSON.stringify(cart)),[cart]);
-  React.useEffect(()=>localStorage.setItem('mahalaxmi-wishlist',JSON.stringify(wish)),[wish]);
-  React.useEffect(()=>session?localStorage.setItem('mahalaxmi-session',JSON.stringify(session)):localStorage.removeItem('mahalaxmi-session'),[session]);
+  React.useEffect(() => {
+    const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); } catch { return fallback; } };
+    setCart(read('mahalaxmi-cart', {}));
+    setWish(read('mahalaxmi-wishlist', []));
+    setSession(read('mahalaxmi-session', null));
+    setDarkMode(localStorage.getItem('mahalakshmi-theme') === 'dark');
+    setStorageReady(true);
+  }, []);
+  React.useEffect(()=>{if(storageReady)localStorage.setItem('mahalaxmi-cart',JSON.stringify(cart))},[cart,storageReady]);
+  React.useEffect(()=>{if(storageReady)localStorage.setItem('mahalaxmi-wishlist',JSON.stringify(wish))},[wish,storageReady]);
+  React.useEffect(()=>{if(storageReady){if(session)localStorage.setItem('mahalaxmi-session',JSON.stringify(session));else localStorage.removeItem('mahalaxmi-session')}},[session,storageReady]);
   const lenisRef = useRef(null);
   React.useEffect(() => {
     if (reduceMotion) return;
@@ -186,12 +188,6 @@ function App() {
     if (cartOpen || selectedProduct || authOpen || checkoutOpen || ordersOpen || policyKey) lenisRef.current.stop();
     else lenisRef.current.start();
   }, [cartOpen, selectedProduct, authOpen, checkoutOpen, ordersOpen, policyKey]);
-  React.useEffect(()=>{
-    const query=window.matchMedia('(max-width: 620px)');
-    const change=event=>setSmallScreen(event.matches);
-    query.addEventListener('change',change);
-    return()=>query.removeEventListener('change',change);
-  },[]);
   React.useEffect(()=>{let active=true;fetchCatalog().then(items=>{if(active&&items.length){setCatalog(items);setCatalogMode('live')}}).catch(()=>{});return()=>{active=false}},[]);
   const visible = useMemo(() => {
     let list = catalog.filter(p => (filter==='All pieces' || (filter==='Saved' ? wish.includes(p.id) : p.category===filter)) && `${p.name} ${p.type}`.toLowerCase().includes(query.toLowerCase()));
@@ -293,7 +289,7 @@ function App() {
   const showBridal = route === '/bridal';
   const showStory = isHome || route === '/story';
 
-  return <>
+  return <MotionConfig reducedMotion="user">
     <motion.div className="page-progress" style={{scaleX:pageProgress}} aria-hidden="true" />
     {isHome ? (
       <section className="showroom-hero" id="top" ref={heroRef} onPointerMove={heroPointerMove} onPointerLeave={heroPointerLeave}>
@@ -424,7 +420,7 @@ function App() {
     <PolicyDialog policyKey={policyKey} onClose={()=>setPolicyKey(null)}/>
     <a className="whatsapp-fab" href={buildWhatsAppUrl('Namaste Mahalaxmi! I would love styling or order assistance.')} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp"><MessageCircle size={17}/><span>WhatsApp</span></a>
     <AnimatePresence>{toast&&<motion.div className="toast" initial={{y:18,opacity:0}} animate={{y:0,opacity:1}} exit={{y:10,opacity:0}}><Check size={16}/>{toast}</motion.div>}</AnimatePresence>
-  </>;
+  </MotionConfig>;
 }
 function ProductCard({p,index,wished,onAdd,onWish,onOpen}) {
   const reduce=useReducedMotion();
@@ -461,4 +457,3 @@ function CheckoutDialog({open,error,busy,total,discount=0,shipping,onClose,onSub
   return <AnimatePresence>{open&&<><motion.div className="scrim" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={onClose}/><div className="modal-center-wrap"><motion.section role="dialog" aria-modal="true" aria-label="Delivery details" className="form-dialog checkout-dialog" initial={{opacity:0,y:18}} animate={{opacity:1,y:0}} exit={{opacity:0,y:12}}><button className="dialog-close icon-btn" onClick={onClose} aria-label="Close"><X/></button><div className="eyebrow">JUST ONE MORE THING</div><h2>Where shall we send it?</h2><p>Your details stay private and are used to deliver this order.</p><form className="address-form" onSubmit={event=>{event.preventDefault();const f=new FormData(event.currentTarget);onSubmit({paymentMethod,fullName:f.get('fullName'),phone:f.get('phone'),line1:f.get('line1'),line2:f.get('line2'),city:f.get('city'),state:f.get('state'),postalCode:f.get('postalCode')})}}><label>Full name<input name="fullName" autoComplete="name" required/></label><label>Phone<input name="phone" type="tel" autoComplete="tel" required/></label><label className="wide">Address line<input name="line1" autoComplete="address-line1" required/></label><label className="wide">Apartment, suite, etc. <small>Optional</small><input name="line2" autoComplete="address-line2"/></label><label>City<input name="city" autoComplete="address-level2" required/></label><label>State<input name="state" autoComplete="address-level1" required/></label><label className="wide">Postal code (6-digit Indian pincode)<input name="postalCode" autoComplete="postal-code" maxLength={6} required onChange={e=>verifyPin(e.target.value)}/>{pinInfo&&<small>{pinInfo.message}</small>}</label><div className="payment-methods wide"><label className={`pay-option ${paymentMethod==='razorpay'?'active':''}`}><input type="radio" name="pay" checked={paymentMethod==='razorpay'} onChange={()=>setPaymentMethod('razorpay')}/><div><b>UPI, Cards &amp; Netbanking</b><span>Instant via Razorpay</span></div></label><label className={`pay-option ${paymentMethod==='cod'?'active':''}`}><input type="radio" name="pay" checked={paymentMethod==='cod'} disabled={pinInfo && !pinInfo.codAvailable} onChange={()=>setPaymentMethod('cod')}/><div><b>Cash on Delivery</b><span>Pay when your parcel arrives</span></div></label></div>{error&&<div className="form-error wide">{error}</div>}<div className="checkout-total wide"><span>Items <b>{money(total)}</b></span>{discount>0&&<span>Coupon discount <b>-{money(discount)}</b></span>}<span>Delivery <b>{shipping===0?'Complimentary':money(shipping)}</b></span><span>Incl. GST (5%) <b>{money(gst.amount)}</b></span><span className="checkout-grand">Due {paymentMethod==='cod'?'on delivery':'today'} <b>{money(grandTotal)}</b></span></div><button disabled={busy} className="button button-dark form-submit wide">{busy?'Preparing order…':paymentMethod==='cod'?'Place Cash on Delivery order':'Continue to secure payment'} <ArrowRight size={15}/></button></form><small className="secure-note">GST invoice included · Verified by Mahalaxmi’s server.</small></motion.section></div></>}</AnimatePresence>;
 }
 
-createRoot(document.getElementById('root')).render(<MotionConfig reducedMotion="user"><App/></MotionConfig>);
