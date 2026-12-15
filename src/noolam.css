@@ -23,7 +23,10 @@
 /* Floating Glass Pill Navbar over Showroom Hero */
 .showroom-hero {
   position: relative;
-  min-height: min(760px, 94vh);
+  min-height: 100vh;
+  min-height: 100svh;
+  height: 100vh;
+  height: 100svh;
   background: #1a0d10;
   color: #fff;
   display: flex;
@@ -131,11 +134,12 @@
 .showroom-hero-body {
   position: relative;
   z-index: 2;
-  padding: 40px 6% 48px;
+  flex: 1;
+  padding: 32px 7% 48px;
   display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
-  gap: 32px;
-  align-items: end;
+  grid-template-columns: minmax(0, 720px);
+  align-content: center;
+  align-items: center;
 }
 .showroom-chip {
   display: inline-flex;
@@ -333,8 +337,7 @@
 
 @media (max-width: 1024px) {
   .pill-links { display: none; }
-  .showroom-hero-body { grid-template-columns: 1fr; }
-  .showroom-3d-badge { justify-self: start; width: 190px; height: 190px; }
+  .showroom-hero-body { grid-template-columns: minmax(0, 720px); }
   .moods-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .try-look-grid { grid-template-columns: 1fr; }
   .silk-arc { grid-template-columns: repeat(2, minmax(0, 1fr)); }

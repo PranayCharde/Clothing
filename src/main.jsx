@@ -21,7 +21,6 @@ import { BridalCarousel, PickASilk, SixMoods, TheHeritageRail, TheMuseShowcase, 
 import CardSplitAccordion from './components/CardSplitAccordion.jsx';
 import './accordion.css';
 import './scroll-story.css';
-const HeroJewellery = lazy(() => import('./components/HeroJewellery.jsx'));
 const AtelierShowcase3D = lazy(() => import('./components/AtelierShowcase3D.jsx'));
 const AdminPage = lazy(() => import('./components/AdminPage.jsx'));
 
@@ -74,7 +73,6 @@ function App() {
   const heroImageY=useSpring(useTransform(heroProgress,[0,1],[0,95]),{stiffness:80,damping:26,mass:.3});
   const heroImageScale=useTransform(heroProgress,[0,1],[1.04,1.17]);
   const heroCopyY=useTransform(heroProgress,[0,1],[0,65]);
-  const modelProgress=useSpring(heroProgress,{stiffness:55,damping:24,mass:.5});
   const atelierModelProgress=useSpring(atelierProgress,{stiffness:60,damping:24,mass:.4});
   const craftLineScale=useSpring(craftProgress,{stiffness:90,damping:28});
   const lookbookLeftY=useSpring(useTransform(lookbookProgress,[0,1],[28,-28]),{stiffness:65,damping:26});
@@ -87,8 +85,6 @@ function App() {
   const heroPYs=useSpring(heroPY,{stiffness:55,damping:18,mass:.4});
   const heroRotX=useTransform(heroPYs,v=>v*-4);
   const heroRotY=useTransform(heroPXs,v=>v*5);
-  const badgeRotX=useTransform(heroPYs,v=>v*7);
-  const badgeRotY=useTransform(heroPXs,v=>v*-9);
   const heroPointerMove=e=>{
     if(reduceMotion||e.pointerType!=='mouse')return;
     const r=e.currentTarget.getBoundingClientRect();
@@ -137,7 +133,6 @@ function App() {
   const [catalog,setCatalog]=useState(products);
   const [catalogMode,setCatalogMode]=useState('sample');
   const [smallScreen,setSmallScreen]=useState(()=>typeof window!=='undefined'&&window.matchMedia('(max-width: 620px)').matches);
-  const [modelReady,setModelReady]=useState(false);
   const [session,setSession]=useState(()=>{try{return JSON.parse(localStorage.getItem('mahalaxmi-session')||'null')}catch{return null}});
   const [authOpen,setAuthOpen]=useState(false);
   const [authMode,setAuthMode]=useState('login');
@@ -192,13 +187,9 @@ function App() {
   }, [cartOpen, selectedProduct, authOpen, checkoutOpen, ordersOpen, policyKey]);
   React.useEffect(()=>{
     const query=window.matchMedia('(max-width: 620px)');
-    let idleId;
-    let timerId;
-    const schedule=()=>{if(query.matches){setModelReady(false);return}if('requestIdleCallback'in window)idleId=window.requestIdleCallback(()=>setModelReady(true),{timeout:1400});else timerId=window.setTimeout(()=>setModelReady(true),650)};
-    const change=event=>{setSmallScreen(event.matches);schedule()};
+    const change=event=>setSmallScreen(event.matches);
     query.addEventListener('change',change);
-    schedule();
-    return()=>{query.removeEventListener('change',change);if(idleId)window.cancelIdleCallback(idleId);window.clearTimeout(timerId)};
+    return()=>query.removeEventListener('change',change);
   },[]);
   React.useEffect(()=>{let active=true;fetchCatalog().then(items=>{if(active&&items.length){setCatalog(items);setCatalogMode('live')}}).catch(()=>{});return()=>{active=false}},[]);
   const visible = useMemo(() => {
@@ -318,11 +309,6 @@ function App() {
               <button className="button button-maroon" onClick={()=>navigate('/bridal')}>Bridal &amp; Try the Look <ArrowUpRight size={15}/></button>
               <button className="btn-white-pill" onClick={()=>navigate('/shop',{category:'All pieces'})}>Browse Catalog <ArrowUpRight size={15}/></button>
             </div>
-          </motion.div>
-          <motion.div className="showroom-3d-badge" style={{rotateX:reduceMotion?0:badgeRotX,rotateY:reduceMotion?0:badgeRotY,transformPerspective:700}}>
-            {modelReady
-              ? <Suspense fallback={<div className="atelier-drag-hint">LOADING 3D…</div>}><HeroJewellery scrollProgress={modelProgress}/></Suspense>
-              : <button className="atelier-drag-hint" style={{position:'static',transform:'none',margin:'auto',border:0,background:'none',color:'#d7be8e'}} onClick={()=>setModelReady(true)}>VIEW 3D BANGLE</button>}
           </motion.div>
         </div>
         <div className="maroon-ticker"><div className="ticker-track">{Array.from({length:4},(_,i)=><span key={i}>TRY THE LOOK <b>✦</b> PURE ZARI SILKS <b>✦</b> KUNDAN &amp; TEMPLE JEWELLERY <b>✦</b> PAN-INDIA COD <b>✦</b> BRIDAL HEIRLOOMS <b>✦</b></span>)}</div></div>
