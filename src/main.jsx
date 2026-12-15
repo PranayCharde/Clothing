@@ -289,8 +289,8 @@ function App() {
   );
   const isHome = route === '/';
   const showShop = isHome || route === '/shop';
-  const showAtelier = isHome || route === '/atelier';
-  const showBridal = isHome || route === '/bridal';
+  const showAtelier = route === '/atelier';
+  const showBridal = route === '/bridal';
   const showStory = isHome || route === '/story';
 
   return <>
@@ -305,17 +305,17 @@ function App() {
           <motion.div className="showroom-hero-copy" style={{y:reduceMotion?0:heroCopyY,rotateX:reduceMotion?0:heroRotX,rotateY:reduceMotion?0:heroRotY,transformPerspective:950}}>
             <div className="showroom-chip">✦ HERITAGE SILKS · 22K IMITATION JEWELLERY</div>
             <h1>Woven for<br/>the Divine.</h1>
-            <p>Handloom Kanjeevaram &amp; Banarasi silks paired with skin-safe Kundan, Polki, and Temple jewellery — crafted for your most treasured vows and celebrations.</p>
+            <p>Handwoven Kanjeevaram and Banarasi silks, made for moments worth remembering.</p>
             <div className="showroom-ctas">
-              <button className="button button-maroon" onClick={()=>navigate('/bridal')}>Bridal &amp; Try the Look <ArrowUpRight size={15}/></button>
-              <button className="btn-white-pill" onClick={()=>navigate('/shop',{category:'All pieces'})}>Browse Catalog <ArrowUpRight size={15}/></button>
+              <button className="button button-maroon" onClick={()=>navigate('/bridal')}>The Bridal Edit <ArrowUpRight size={15}/></button>
+              <button className="btn-white-pill" onClick={()=>navigate('/shop',{category:'All pieces'})}>Explore the Collection <ArrowUpRight size={15}/></button>
             </div>
           </motion.div>
           <motion.div className="hero-silk-wrap" initial={{ opacity: 0, x: 36, scale: 0.92 }} animate={{ opacity: 1, x: 0, scale: 1 }} transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}>
             <Suspense fallback={<div className="hero-silk-loading" aria-hidden="true"/>}><HeroSilk3D/></Suspense>
           </motion.div>
         </div>
-        <div className="maroon-ticker"><div className="ticker-track">{Array.from({length:4},(_,i)=><span key={i}>TRY THE LOOK <b>✦</b> PURE ZARI SILKS <b>✦</b> KUNDAN &amp; TEMPLE JEWELLERY <b>✦</b> PAN-INDIA COD <b>✦</b> BRIDAL HEIRLOOMS <b>✦</b></span>)}</div></div>
+        <div className="maroon-ticker"><div className="ticker-track"><span>HANDWOVEN SILKS <b>✦</b> PURE ZARI <b>✦</b> MADE TO BE TREASURED</span></div></div>
       </section>
     ) : (
       <>
@@ -330,7 +330,7 @@ function App() {
       {isHome && <SixMoods onSelectMood={cat=>goShop(cat)}/>}
       {showBridal && <TryTheLook catalog={catalog} wish={wish} onAdd={add} onWish={toggleWish} notify={notify}/>}
       {isHome && <PickASilk catalog={catalog} wish={wish} onAdd={add} onWish={toggleWish}/>}
-      {showShop && <TheHeritageRail catalog={catalog} onOpen={p=>{setSelectedProduct(p);setQuantity(1)}} onAdd={add}/>}
+      {route === '/shop' && <TheHeritageRail catalog={catalog} onOpen={p=>{setSelectedProduct(p);setQuantity(1)}} onAdd={add}/>}
       {showBridal && <TheMuseShowcase onShop={()=>navigate('/shop',{category:'All pieces'})}/>}
       {showBridal && <BridalCarousel catalog={catalog} wish={wish} onAdd={add} onWish={toggleWish}/>}
       {showShop && <section id="shop" className="shop-section section-pad">
@@ -340,7 +340,6 @@ function App() {
         {visible.length===0&&<div className="empty-state">No pieces found for “{query}”. Try another search.</div>}
         <div className="center-action"><button className="button button-outline" onClick={()=>{setFilter('All pieces');setQuery('')}}>Explore all pieces <ArrowRight size={16}/></button></div>
       </section>}
-      {isHome && <motion.section className="category-band section-pad" initial={{opacity:0,y:35}} whileInView={{opacity:1,y:0}} viewport={{once:true,amount:.16}} transition={{duration:.75,ease:[.22,1,.36,1]}}><div className="category-intro"><div className="eyebrow">FIND YOUR FEELING</div><h2>What are we<br/><em>dressing for?</em></h2><p>Little rituals deserve a lovely outfit, too.</p></div><button className="category-tile tile-saree" onClick={()=>goShop('Sarees')}><img src={img('photo-1610030469983-98e550d6193c',900)}/><span>01 / THE SAREE EDIT</span><div><h3>Softly<br/>unforgettable.</h3><ArrowUpRight/></div></button><button className="category-tile tile-jewel" onClick={()=>goShop('Jewellery')}><img src={img('photo-1617038220319-276d3cfab638',800)}/><span>02 / THE JEWELLERY BOX</span><div><h3>A little<br/>more you.</h3><ArrowUpRight/></div></button></motion.section>}
       {showAtelier && <section className="atelier-band atelier-scroll" id="atelier" ref={atelierRef}>
        <div className="atelier-sticky">
         <motion.div className="atelier-stage" initial={{opacity:0,scale:.97}} whileInView={{opacity:1,scale:1}} viewport={{once:true,amount:.2}} transition={{duration:.7,ease:[.22,1,.36,1]}}>
